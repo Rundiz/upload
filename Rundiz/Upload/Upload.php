@@ -13,7 +13,7 @@ namespace Rundiz\Upload;
  * PHP upload class that is able to validate requirements and limitations, real file's mime type check, detect the errors and report.
  *
  * @package Upload
- * @version 2.0.15
+ * @version 2.0.16
  * @author Vee W.
  * 
  * @property-read array $predefinedErrorMessages Pre-defined error messages.
@@ -409,7 +409,7 @@ class Upload
                         $destination_name = $this->renameDuplicateFile($destination_name);
                     }
 
-                    $move_result = move_uploaded_file($queue_item['tmp_name'], $this->move_uploaded_to.DIRECTORY_SEPARATOR.$destination_name);
+                    $move_result = move_uploaded_file($queue_item['tmp_name'], $this->move_uploaded_to . DIRECTORY_SEPARATOR . $destination_name);
                     if ($move_result === true) {
                         // move uploaded file success. add status and some data to array.
                         $this->move_uploaded_queue[$key] = array_merge(
@@ -417,7 +417,7 @@ class Upload
                             array(
                                 'new_name' => $destination_name,
                                 'move_uploaded_status' => 'success',
-                                'move_uploaded_to' => $this->move_uploaded_to.DIRECTORY_SEPARATOR.$destination_name,
+                                'move_uploaded_to' => $this->move_uploaded_to . DIRECTORY_SEPARATOR . $destination_name,
                             )
                         );
                         $i++;
@@ -451,7 +451,7 @@ class Upload
      */
     protected function renameDuplicateFile($file_name, $loop_count = 1)
     {
-        if (!file_exists($this->move_uploaded_to.DIRECTORY_SEPARATOR.$file_name)) {
+        if (!file_exists($this->move_uploaded_to . DIRECTORY_SEPARATOR . $file_name)) {
             return $file_name;
         } else {
             $file_name_explode = explode('.', $file_name);
@@ -463,12 +463,12 @@ class Upload
             $i = 1;
             $found = true;
             do {
-                $new_file_name = $file_name_only.'_'.$i.'.'.$file_extension;
-                if (file_exists($this->move_uploaded_to.DIRECTORY_SEPARATOR.$new_file_name)) {
+                $new_file_name = $file_name_only . '_' . $i . '.' . $file_extension;
+                if (file_exists($this->move_uploaded_to . DIRECTORY_SEPARATOR . $new_file_name)) {
                     $found = true;
                     if ($i > 1000) {
                         // too many loop
-                        $file_name = uniqid().'-'.str_replace('.', '', microtime(true));
+                        $file_name = uniqid() . '-' . str_replace('.', '', microtime(true));
                         $found = false;
                     }
                 } else {
@@ -758,7 +758,7 @@ class Upload
      */
     protected function setNewFileNameToRandom()
     {
-        $this->new_file_name = uniqid().'-'.str_replace('.', '', microtime(true));
+        $this->new_file_name = uniqid() . '-' . str_replace('.', '', microtime(true));
     }// setNewFileNameToRandom
 
 
@@ -855,7 +855,7 @@ class Upload
         $output .= '<br>'."\n";
         $output .= static::__('The array for use with extension-mime types validation.').'<br>'."\n";
         $output .= 'array(<br>'."\n";
-        $output .= '&nbsp; &nbsp; \''.$file_extension.'\' =&gt; array(\''.$file_mimetype.'\'),<br>'."\n";
+        $output .= '&nbsp; &nbsp; \'' . $file_extension . '\' =&gt; array(\'' . $file_mimetype . '\'),<br>'."\n";
         $output .= ');'."\n";
         unset($Finfo);
 
@@ -1122,7 +1122,7 @@ class Upload
                 $this->files[$this->input_file_name]['input_file_key'] => array(
                     'name' => $this->files[$this->input_file_name]['name'],
                     'tmp_name' => $this->files[$this->input_file_name]['tmp_name'],
-                    'new_name' => $this->new_file_name.$file_extension,
+                    'new_name' => $this->new_file_name . $file_extension,
                 )
             )
         );
