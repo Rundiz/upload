@@ -46,4 +46,5 @@
 # Export ignore folders, files.
 tests export-ignore
 .gitattributes export-ignore
+.vscode export-ignore
 phpunit.xml export-ignore
