@@ -129,7 +129,8 @@ class Upload
     public $web_safe_file_name = true;
 
     /**
-     * @var boolean Set to true to enable security scan such as php open tag (<?php). Set to false to not scan. This is optional security.
+     * @var boolean Set to true to enable security scan such as PHP executable extensions, php open tag (<?php), and short echo tag (<?= in non-binary files).  
+     * Set to false to not scan. This is optional secondary security and does not replace `allowed_file_extensions` or MIME validation.
      */
     public $security_scan = false;
 
@@ -484,7 +485,7 @@ class Upload
 
 
     /**
-     * Security scan. Scan for such as embedded php code in the uploaded file.
+     * Security scan. Scan for dangerous PHP extensions and embedded script code in the uploaded file.
      * 
      * @return boolean Return true on safety, return false for otherwise.
      */
@@ -498,11 +499,47 @@ class Upload
         ) {
             // there is an uploaded file.
             if (is_file($this->files[$this->input_file_name]['tmp_name'])) {
+                // check for dangerous PHP executable file extensions (trimming trailing dots/whitespace for Windows safety).
+                $normalized_name = (is_string($this->files[$this->input_file_name]['name']) ? rtrim($this->files[$this->input_file_name]['name'], ". \t\n\r\0\x0B") : '');
+                $file_name_explode = explode('.', $normalized_name);
+                $file_extension = (count($file_name_explode) > 1 ? strtolower($file_name_explode[count($file_name_explode) - 1]) : '');
+                unset($file_name_explode, $normalized_name);
+
+                $disallowed_php_extensions = array(
+                    'php',
+                    'phtml',
+                    'phar',
+                    'php3',
+                    'php4',
+                    'php5',
+                    'php7',
+                    'php8',
+                    'phps',
+                    'pht',
+                    'pgif',
+                );
+                if (in_array($file_extension, $disallowed_php_extensions, true)) {
+                    unset($disallowed_php_extensions, $file_extension);
+                    $this->setErrorMessage(
+                        'RDU_SEC_ERR_PHP',
+                        $this->files[$this->input_file_name]['name'],
+                        $this->files[$this->input_file_name]['name'],
+                        $this->files[$this->input_file_name]['name'],
+                        $this->files[$this->input_file_name]['size'],
+                        $this->files[$this->input_file_name]['type']
+                    );
+                    return false;
+                }
+                unset($disallowed_php_extensions, $file_extension);
+
                 $file_content = file_get_contents($this->files[$this->input_file_name]['tmp_name']);
 
-                // scan php open tag
-                if (stripos($file_content, '<?php') !== false) {
-                    // found php open tag. (<?php).
+                // scan php open tag (<?php) and short echo tag (<?= in non-binary files).
+                if (
+                    stripos($file_content, '<?php') !== false ||
+                    (strpos($file_content, "\0") === false && strpos($file_content, '<?=') !== false)
+                ) {
+                    // found php open tag (<?php) or short echo tag (<?=).
                     $this->setErrorMessage(
                         'RDU_SEC_ERR_PHP',
                         $this->files[$this->input_file_name]['name'],
