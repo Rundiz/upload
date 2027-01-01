@@ -44,7 +44,7 @@ if (strtolower($_SERVER['REQUEST_METHOD']) == 'post') {
     $Upload->overwrite = false;
     // Web safe file name is English, number, dash, underscore.
     $Upload->web_safe_file_name = true;
-    // Scan for embedded php or perl language?
+    // Scan for PHP executable extensions, embedded PHP (<?php, <?= in non-binary files), Perl, or shell scripts.
     $Upload->security_scan = true;
     // If you upload multiple files, do you want it to be stopped if error occur? (Set to false will skip the error files).
     $Upload->stop_on_failed_upload_multiple = false;
@@ -153,4 +153,45 @@ array (
 )
 ```
 
+### Example of external security scan
+
+`$Upload->externalSecurityScan` requires an `array` callable and `$Upload->security_scan = true`.
+
+```php
+class MySecurityScanner
+{
+    public function scan($UploadClass, $fileUploadedPath, $fileContents, $fileOriginalName)
+    {
+        try {
+            $ClamAv = new ClamAvClass(127.0.0.1);// for example only.
+            $result = $ClamAv->scan($fileUploadedPath);// for example only.
+            if (true === $result) {
+                return true;
+            }
+
+            $UploadClass->externalSecurityScanResultMessage = 'Virus scan failed. (uploaded file name: ' . $fileOriginalName . '; scanned upload file (tmp): ' . $fileUploadedPath . ')';
+            return false;
+        } catch (\Exception $ex) {
+            $UploadClass->externalSecurityScanResultMessage = $ex->getMessage();
+            return false;
+        }
+    }
+}
+
+$Upload = new \Rundiz\Upload\Upload('filename');
+$Upload->move_uploaded_to = '/path/to/your/uploaded-files';
+$Upload->security_scan = true;
+$Upload->externalSecurityScan = array(new MySecurityScanner(), 'scan');
+
+$upload_result = $Upload->upload();
+```
+
 More example is in tests folder.
+
+## Security notes
+
+* **Validate extensions and MIME types:** For untrusted uploads, set `allowed_file_extensions` to only the file types you need and keep `file_extensions_mime_types` enabled. Setting `file_extensions_mime_types` to an empty array without an extension allowlist removes the primary protection against uploading executable files.
+* **Treat `security_scan` as an extra layer:** `security_scan` is disabled by default and acts as a secondary check rather than a replacement for extension allowlists and MIME validation.
+* **Prevent script execution in the upload folder:** As defense-in-depth, make sure the web server cannot execute files inside your upload directory even if an unexpected file gets through:
+  * **For public files (e.g. images or downloads served from `www`):** Place them in a dedicated upload folder and configure your web server (Apache/Nginx/IIS) to disable PHP/script execution in that folder so files are only served as static assets.
+  * **For private files (e.g. sensitive documents):** Store them outside the web root so they have no direct URL, and serve them through your application with proper access checks and headers.
