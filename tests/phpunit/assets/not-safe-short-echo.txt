@@ -1,0 +1,2 @@
+This is a text file that contain embedded php short echo tag.
+<?= 6*7 ?>

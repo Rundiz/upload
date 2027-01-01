@@ -1,23 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
-    backupGlobals="false" 
-    backupStaticProperties="false" 
-    bootstrap="./tests/phpunit/phpunit.php" 
-    cacheDirectory=".phpunit.cache" 
-    colors="true" 
-    displayDetailsOnTestsThatTriggerDeprecations="true" 
-    displayDetailsOnTestsThatTriggerErrors="true" 
-    displayDetailsOnTestsThatTriggerNotices="true" 
-    displayDetailsOnTestsThatTriggerWarnings="true" 
-    processIsolation="false" 
-    stopOnFailure="false" 
-    xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.4/phpunit.xsd">
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.0/phpunit.xsd"
+    backupGlobals="false"
+    backupStaticProperties="false"
+    bootstrap="./tests/phpunit/phpunit.php"
+    cacheDirectory=".phpunit.cache"
+    colors="true"
+    displayDetailsOnPhpunitDeprecations="true"
+    displayDetailsOnPhpunitNotices="true"
+    displayDetailsOnTestsThatTriggerDeprecations="true"
+    displayDetailsOnTestsThatTriggerErrors="true"
+    displayDetailsOnTestsThatTriggerNotices="true"
+    displayDetailsOnTestsThatTriggerWarnings="true"
+    processIsolation="false"
+    stopOnFailure="false">
     <php>
         <ini name="memory_limit" value="512M"/>
     </php>
     <testsuites>
         <testsuite name="tests/phpunit">
-            <directory suffix="Test.php">./tests/phpunit/PHP84</directory>
+            <directory suffix="Test.php">./tests/phpunit</directory>
+            <exclude>./tests/phpunit/ExtendedUploadForTest.php</exclude>
         </testsuite>
     </testsuites>
+    <source>
+        <include>
+            <directory suffix=".php">./Rundiz</directory>
+        </include>
+    </source>
 </phpunit>
